@@ -1,5 +1,9 @@
 # Omni
 
+[![Build](https://github.com/fusagein/omni-downloader/actions/workflows/build.yml/badge.svg)](https://github.com/fusagein/omni-downloader/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/fusagein/omni-downloader?color=white)](https://github.com/fusagein/omni-downloader/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-white.svg)](LICENSE)
+
 A minimal, fast, monochrome media downloader for Windows. Paste a link, pick a quality, done.
 
 Built with **C# / .NET 10** and **Avalonia UI** (so it also cross-builds from Linux/macOS CI), powered by
@@ -8,6 +12,18 @@ Built with **C# / .NET 10** and **Avalonia UI** (so it also cross-builds from Li
 ![Omni — downloads](preview/omni-main.png)
 
 ---
+
+## Download
+
+Grab the latest build from **[Releases](https://github.com/fusagein/omni-downloader/releases/latest)**:
+
+| File | Notes |
+| --- | --- |
+| `Omni.exe` | ready to run — Windows 10/11 x64, self-contained, no runtime install |
+| `Omni-win-x64.zip` | the same binary, zipped |
+
+Every push to `main` is compiled on a **real `windows-latest` runner** by GitHub Actions, and every `v*`
+tag publishes a release with the freshly built binary.
 
 ## What it does
 
@@ -55,6 +71,24 @@ omni/
 ## Build
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+### CI (recommended)
+
+`.github/workflows/build.yml` runs three jobs on every push, PR and tag:
+
+| Job | Runner | What it produces |
+| --- | --- | --- |
+| `Windows x64` | `windows-latest` | `Omni.exe` + zip → workflow artifact, and a GitHub Release on `v*` tags |
+| `Headless UI snapshots` | `ubuntu-latest` | renders the real UI to PNG (`ui-snapshots` artifact) |
+| `Source bundle` | `ubuntu-latest` | `omni-source.zip` |
+
+Trigger a release by hand: **Actions → Build → Run workflow → release = true**, or push a tag:
+
+```bash
+git tag -a v1.0.1 -m "Omni 1.0.1" && git push origin v1.0.1
+```
+
+### Locally
 
 ```powershell
 # Windows
