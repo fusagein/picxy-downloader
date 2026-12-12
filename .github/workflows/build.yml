@@ -95,6 +95,57 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
           Get-ChildItem publish | Select-Object Name, @{ n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table
 
+      # ------------------------------------------------------------------ install test
+      - name: Install test — silent install, run the installed app, uninstall
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem publish/PICXY-Downloader-Setup-*.exe | Select-Object -First 1
+          $dir   = Join-Path $env:RUNNER_TEMP "picxy-install"
+          $data  = Join-Path $env:LOCALAPPDATA "PICXY Downloader"
+
+          # make sure nothing is cached: a correct install must not download anything
+          Remove-Item -Recurse -Force $data -ErrorAction SilentlyContinue
+
+          Write-Host "installing $($setup.Name) -> $dir"
+          $p = Start-Process -FilePath $setup.FullName -Wait -PassThru `
+                             -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$dir"
+          if ($p.ExitCode -ne 0) { throw "installer exited with $($p.ExitCode)" }
+
+          foreach ($f in @("PICXYDownloader.exe", "engine\yt-dlp.exe", "engine\ffmpeg.exe", "LICENSE.txt", "THIRD-PARTY-NOTICES.txt")) {
+            $path = Join-Path $dir $f
+            if (-not (Test-Path $path)) { throw "missing after install: $f" }
+            Write-Host ("  ok  {0,-32} {1,8:N1} MB" -f $f, ((Get-Item $path).Length / 1MB))
+          }
+
+          $sm = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\PICXY Downloader"
+          Write-Host "start menu entries: $((Get-ChildItem $sm -ErrorAction SilentlyContinue).Count)"
+
+          # run the INSTALLED binary — the bundled engine must be used, nothing may be downloaded
+          Write-Host "running the installed app…"
+          $out = Join-Path $env:RUNNER_TEMP "picxy-installed-out"
+          $r = Start-Process -FilePath (Join-Path $dir "PICXYDownloader.exe") -Wait -NoNewWindow -PassThru `
+                             -ArgumentList @("--selftest", "https://download.samplelib.com/mp4/sample-5s.mp4", $out)
+          $report = Join-Path $dir "selftest-report.txt"
+          if (Test-Path $report) { Get-Content $report }
+          if ($r.ExitCode -ne 0) { throw "installed app self-test failed ($($r.ExitCode))" }
+
+          $text = Get-Content $report -Raw
+          if ($text -notmatch [regex]::Escape("$dir\engine\yt-dlp.exe")) {
+            throw "the app did not use the bundled engine — it downloaded one instead"
+          }
+          if (Test-Path (Join-Path $data "engine\yt-dlp.exe")) {
+            throw "a download happened despite the bundled engine"
+          }
+          Write-Host "bundled engine used, nothing downloaded ✔"
+
+          # uninstall
+          $un = Join-Path $dir "unins000.exe"
+          if (Test-Path $un) {
+            Start-Process -FilePath $un -Wait -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
+            Start-Sleep -Seconds 5
+          }
+          Write-Host "uninstalled — app dir still present: $(Test-Path $dir)"
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
