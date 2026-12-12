@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/fusagein/picxy-downloader/actions/workflows/build.yml/badge.svg)](https://github.com/fusagein/picxy-downloader/actions/workflows/build.yml)
 [![Android APK](https://github.com/fusagein/picxy-downloader/actions/workflows/android.yml/badge.svg)](https://github.com/fusagein/picxy-downloader/actions/workflows/android.yml)
-[![Release](https://img.shields.io/github/v/release/fusagein/picxy-downloader?color=white)](https://github.com/fusagein/picxy-downloader/releases/latest)
+[![Release](https://img.shields.io/github/v/release/fusagein/picxy-downloader?filter=v*&color=white)](https://github.com/fusagein/picxy-downloader/releases/tag/v1.1.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-white.svg)](LICENSE)
 
 A minimal, fast, monochrome media downloader for **Windows and Android**. Paste a link, pick a quality, done.
@@ -21,8 +21,8 @@ See [Proof it runs on Windows](#proof-it-runs-on-windows) for unseeded captures 
 
 ## Install
 
-**[Download the installer](https://github.com/fusagein/picxy-downloader/releases/latest)** —
-`PICXY-Downloader-Setup-*.exe`
+**[Download the installer](https://github.com/fusagein/picxy-downloader/releases/download/v1.1.0/PICXY-Downloader-Setup-1.1.0.exe)** —
+`PICXY-Downloader-Setup-1.1.0.exe` ([all Windows assets](https://github.com/fusagein/picxy-downloader/releases/tag/v1.1.0))
 
 | | |
 | --- | --- |
