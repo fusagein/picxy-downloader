@@ -187,7 +187,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 Label = day.ToString("ddd"),
                 Value = value,
-                Height = value == 0 ? 3 : Math.Max(14, 92.0 * value / peak),
+                Height = value == 0 ? 3 : Math.Max(10, 58.0 * value / peak),
                 IsToday = i == 6,
                 Tip = $"{day:dddd d MMM} — {value} download{(value == 1 ? "" : "s")}"
             });

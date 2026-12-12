@@ -55,6 +55,9 @@ See [Proof it runs on Windows](#proof-it-runs-on-windows) for unseeded captures 
 
 ## Design
 
+- Shell: a 252 px sidebar (collapsible to a slim rail) — brand, queue search (`Ctrl K`), grouped
+  navigation and quick actions — next to a dashboard with a greeting, stat cards and a 7-day chart.
+  The Android build keeps the same language but moves navigation to a bottom bar, where thumbs live.
 - Palette: graphite `#0A0A0B` / `#111113` / `#17171A`, hairline strokes `#232327`, a single white accent.
 - Type: bundled **Inter** (Regular / Medium / SemiBold / Bold) + **Inter Display** for headings.
 - Icons: original **Tabler Icons** outline geometry (MIT), converted to `StreamGeometry` — zero image assets.
