@@ -94,6 +94,12 @@ internal static class Program
 
     private static MainViewModel Seed(MainViewModel vm)
     {
+        // a plausible week so the dashboard chart is populated in snapshots
+        var today = DateTime.Today;
+        var week = new[] { 3, 7, 4, 9, 6, 11, 5 };
+        for (var i = 0; i < week.Length; i++)
+            vm.Settings.DailyDownloads[today.AddDays(-(6 - i)).ToString("yyyy-MM-dd")] = week[i];
+
         vm.Url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
         vm.Media = new MediaInfo
         {
