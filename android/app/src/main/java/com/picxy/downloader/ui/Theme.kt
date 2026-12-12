@@ -15,6 +15,8 @@ import com.picxy.downloader.R
 val Bg = Color(0xFF0A0A0B)
 val Rail = Color(0xFF08080A)
 val Surface1 = Color(0xFF111113)
+val CardBg = Color(0xFF0E0E10)
+val CardStroke = Color(0xFF1E1E22)
 val SurfaceHi = Color(0xFF17171A)
 val Stroke = Color(0xFF232327)
 val StrokeSoft = Color(0xFF1A1A1D)

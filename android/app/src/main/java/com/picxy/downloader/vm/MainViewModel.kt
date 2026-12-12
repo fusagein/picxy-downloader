@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
+import java.time.LocalDate
 import java.net.URL
 
 data class UiState(
@@ -37,6 +38,7 @@ data class UiState(
     val engineStatus: String = "Preparing engine…",
     val engineVersion: String = "",
     val settings: Settings = Settings(),
+    val daily: Map<String, Int> = emptyMap(),
     val toast: String? = null,
     val toastError: Boolean = false
 ) {
@@ -57,8 +59,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            val loaded = withContext(Dispatchers.IO) { store.load() }
-            _state.update { it.copy(settings = loaded) }
+            val (loaded, daily) = withContext(Dispatchers.IO) { store.load() to store.loadDaily() }
+            _state.update { it.copy(settings = loaded, daily = daily) }
 
             val info = withContext(Dispatchers.IO) { Engine.init(getApplication()) }
             _state.update {
@@ -269,6 +271,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             outputPath = outcome.path
                         )
                     }
+                    val today = todayKey()
+                    val daily = withContext(Dispatchers.IO) { store.bumpToday(today) }
+                    _state.update { it.copy(daily = daily) }
                     val name = outcome.path?.let { File(it).name }
                     toast(if (name != null) "Saved · $name" else "Saved to ${settings.outputFolder}")
                 }
@@ -302,6 +307,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             s.copy(jobs = s.jobs.map { if (it.id == id) transform(it) else it })
         }
     }
+
+    private fun todayKey(): String = LocalDate.now().toString()
 
     private fun notifyProgress(title: String, percent: Int) {
         runCatching { DownloadService.notifyProgress(getApplication(), title, percent) }

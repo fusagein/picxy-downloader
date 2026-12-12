@@ -47,21 +47,18 @@ fun SettingsScreen(
     ) {
         item {
             Column {
-                Text(
-                    text = "PREFERENCES",
-                    color = Dim,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 2.6.sp
-                )
-                Spacer(Modifier.height(12.dp))
+                ScreenHeader(icon = Tabler.settings, title = "Preferences", meta = "engine & files")
+                Spacer(Modifier.height(14.dp))
                 Text(
                     text = "Settings",
                     color = TextBright,
                     fontFamily = InterDisplay,
                     fontSize = 27.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (-0.6).sp
                 )
+                Spacer(Modifier.height(5.dp))
+                Text("Everything runs on the device — no servers, no accounts.", color = Muted, fontSize = 12.sp)
             }
         }
 
@@ -195,26 +192,22 @@ fun SettingsScreen(
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column {
         Eyebrow(title)
-        Spacer(Modifier.height(8.dp))
-        Column(
+        Spacer(Modifier.height(9.dp))
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(Surface1)
-                .border(1.dp, StrokeSoft, RoundedCornerShape(14.dp)),
-            content = content
-        )
+                .clip(RoundedCornerShape(16.dp))
+                .background(CardBg)
+                .border(1.dp, CardStroke, RoundedCornerShape(16.dp))
+        ) {
+            Column(content = content)
+        }
     }
 }
 
 @Composable
 private fun Divider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(StrokeSoft)
-    )
+    Hairline(Modifier.padding(horizontal = 14.dp))
 }
 
 @Composable

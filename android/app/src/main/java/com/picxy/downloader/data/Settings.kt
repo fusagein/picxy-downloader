@@ -71,4 +71,30 @@ class SettingsStore(private val context: Context) {
             .putBoolean("sponsorBlock", settings.sponsorBlock)
             .apply()
     }
+
+    // ---- lightweight history for the dashboard chart -------------------------
+
+    fun loadDaily(): Map<String, Int> {
+        val raw = prefs.getString("daily", "").orEmpty()
+        if (raw.isBlank()) return emptyMap()
+        return raw.split(',')
+            .mapNotNull { entry ->
+                val parts = entry.split(':')
+                if (parts.size != 2) return@mapNotNull null
+                val count = parts[1].toIntOrNull() ?: return@mapNotNull null
+                parts[0] to count
+            }
+            .toMap()
+    }
+
+    /** Increments the counter for today and trims anything older than 30 days. */
+    fun bumpToday(date: String): Map<String, Int> {
+        val current = loadDaily().toMutableMap()
+        current[date] = (current[date] ?: 0) + 1
+        val keep = current.keys.sorted().takeLast(30)
+        val trimmed = current.filterKeys { it in keep }
+        val encoded = trimmed.entries.joinToString(",") { "${it.key}:${it.value}" }
+        prefs.edit().putString("daily", encoded).apply()
+        return trimmed
+    }
 }
