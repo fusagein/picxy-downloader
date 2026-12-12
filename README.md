@@ -9,13 +9,12 @@ A minimal, fast, monochrome media downloader for Windows. Paste a link, pick a q
 Built with **C# / .NET 10** and **Avalonia UI** (so it also cross-builds from Linux/macOS CI), powered by
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) for extraction and ffmpeg for merging/remuxing.
 
-![Omni — downloads](preview/omni-main.png)
+![Omni — downloads](preview/omni-windows-demo.png)
 
-<sub>**What these images are:** the real `MainWindow` — the actual XAML, Inter fonts, Tabler geometry, custom
-progress/spinner paint code — rendered offscreen by Avalonia's Skia backend (`tools/Omni.Preview`) with sample
-data injected into `MainViewModel`. They are not mock-ups, and they are not photographed from a Windows desktop:
-no OS window shadow, no taskbar, and the titles/progress values are fixtures from
-`tools/Omni.Preview/Program.cs`. CI regenerates them on every push (`ui-snapshots` artifact).</sub>
+<sub>Rendered by the **shipping Windows binary** (`Omni.exe --screenshot --demo`) on a `windows-latest` CI
+runner — a real Win32 window, real Inter/Tabler rendering, real layout. The media title and queue rows are
+fixture data injected by `--demo` so the window isn't empty. See [Proof it runs on Windows](#proof-it-runs-on-windows)
+for unseeded captures and a real download test.</sub>
 
 ---
 
@@ -87,6 +86,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 | `Windows x64` | `windows-latest` | `Omni.exe` + zip → workflow artifact, and a GitHub Release on `v*` tags |
 | `Headless UI snapshots` | `ubuntu-latest` | renders the real UI to PNG (`ui-snapshots` artifact) |
 | `Source bundle` | `ubuntu-latest` | `omni-source.zip` |
+| `Windows runtime` | `windows-latest` | runs the built `Omni.exe`: real download self-test + real window screenshots (`windows-runtime-proof`) |
 
 Trigger a release by hand: **Actions → Build → Run workflow → release = true**, or push a tag:
 
@@ -129,7 +129,7 @@ and writes PNG frames — handy on a Linux build machine:
 dotnet run --project tools/Omni.Preview -c Release -- ./preview
 ```
 
-It also doubles as an engine smoke test:
+It also doubles as an engine smoke test (this is exactly what CI runs on Windows):
 
 ```bash
 dotnet run --project tools/Omni.Preview -c Release -- engine "https://example.com/video.mp4" /tmp/omni-dl
