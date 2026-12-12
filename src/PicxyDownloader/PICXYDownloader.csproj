@@ -12,7 +12,7 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>PICXY Downloader</Product>
     <Company>PICXY</Company>
     <Description>PICXY Downloader — a minimal, high-performance universal media downloader for Windows.</Description>

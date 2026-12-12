@@ -22,6 +22,9 @@ public sealed class AppSettings
 
     public string PreferredQuality { get; set; } = "best";
 
+    /// <summary>Downloads finished per day (yyyy-MM-dd → count) — powers the dashboard chart.</summary>
+    public Dictionary<string, int> DailyDownloads { get; set; } = new();
+
     public static string DefaultOutputFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "PICXY Downloader");
 }

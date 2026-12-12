@@ -24,45 +24,125 @@
     <!-- soft top glow -->
     <Border Background="{DynamicResource WindowGlow}" IsHitTestVisible="False" />
 
-    <Grid ColumnDefinitions="66,*">
+    <Grid ColumnDefinitions="Auto,*">
 
-      <!-- ==================== rail ==================== -->
+      <!-- ==================== sidebar ==================== -->
       <Border Grid.Column="0" Background="{DynamicResource Rail}"
+              Width="{Binding SidebarWidth}"
               BorderBrush="{DynamicResource StrokeSoft}" BorderThickness="0,0,1,0">
-        <Grid RowDefinitions="Auto,*,Auto">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14,16,14,14">
 
-          <Border Grid.Row="0" Width="32" Height="32" CornerRadius="10"
-                  Background="{DynamicResource Text}" Margin="0,18,0,0"
-                  HorizontalAlignment="Center">
-            <ctl:Icon Data="{StaticResource Icon.Download}" Size="17" Thickness="2"
-                      Foreground="{DynamicResource Bg}" />
+          <!-- brand + collapse -->
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+            <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource Text}">
+              <ctl:Icon Data="{StaticResource Icon.Download}" Size="18" Thickness="2"
+                        Foreground="{DynamicResource Bg}" />
+            </Border>
+
+            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding IsSidebarExpanded}">
+              <TextBlock Text="PICXY" FontSize="14.5" FontWeight="SemiBold" LetterSpacing="1.2"
+                         Foreground="{DynamicResource Text}" />
+              <TextBlock Text="Downloader" FontSize="10" Margin="0,1,0,0"
+                         Foreground="{DynamicResource Dim}" />
+            </StackPanel>
+
+            <Button Grid.Column="2" Theme="{StaticResource IconButton}" Width="30" Height="30"
+                    Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="Collapse sidebar"
+                    IsVisible="{Binding IsSidebarExpanded}">
+              <Path Data="M4 5h11v14H4z M19 5v14" Stroke="{DynamicResource Muted}"
+                    StrokeThickness="1.3" StrokeJoin="Round" StrokeLineCap="Round" />
+            </Button>
+          </Grid>
+
+          <!-- search -->
+          <Border Grid.Row="1" Height="40" Margin="0,16,0,0" CornerRadius="11"
+                  Background="{DynamicResource Surface}"
+                  BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                  IsVisible="{Binding IsSidebarExpanded}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <ctl:Icon Grid.Column="0" Data="{StaticResource Icon.Search}" Size="15" Margin="12,0,0,0"
+                        VerticalAlignment="Center" Foreground="{DynamicResource Dim}" />
+              <TextBox Grid.Column="1" Name="QueueSearch" Classes="field" Margin="9,0,6,0" FontSize="12.5"
+                       VerticalAlignment="Center" Watermark="Search queue"
+                       Text="{Binding QueueFilter, Mode=TwoWay}" />
+              <Border Grid.Column="2" CornerRadius="6" Background="{DynamicResource SurfaceHi}"
+                      Margin="0,0,8,0" Padding="6,2" VerticalAlignment="Center">
+                <TextBlock Text="Ctrl K" FontSize="9.5" Foreground="{DynamicResource Dim}" />
+              </Border>
+            </Grid>
           </Border>
 
-          <StackPanel Grid.Row="1" Spacing="8" Margin="0,26,0,0">
-            <Button Theme="{StaticResource NavButton}"
-                    Classes.active="{Binding IsDownloadPage}"
-                    Command="{Binding ShowDownloadPageCommand}"
-                    HorizontalAlignment="Center" ToolTip.Tip="Downloads">
-              <ctl:Icon Data="{StaticResource Icon.ArrowDown}" Size="21" />
+          <!-- navigation -->
+          <StackPanel Grid.Row="2" Margin="0,18,0,0">
+            <TextBlock Text="NAVIGATION" Classes="eyebrow" Margin="10,0,0,8"
+                       IsVisible="{Binding IsSidebarExpanded}" />
+
+            <Button Theme="{StaticResource SidebarItem}" Classes.active="{Binding IsDownloadPage}"
+                    Command="{Binding ShowDownloadPageCommand}" ToolTip.Tip="Dashboard">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ctl:Icon Grid.Column="0" Data="{StaticResource Icon.LayoutGrid}" Size="16"
+                          VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="Dashboard" Margin="11,0,0,0" FontSize="13"
+                           VerticalAlignment="Center" IsVisible="{Binding IsSidebarExpanded}" />
+                <TextBlock Grid.Column="2" Text="{Binding ActiveCountText}" FontSize="10"
+                           VerticalAlignment="Center" Foreground="{DynamicResource Dim}"
+                           IsVisible="{Binding IsSidebarExpanded}" />
+              </Grid>
             </Button>
-            <Button Theme="{StaticResource NavButton}"
-                    Classes.active="{Binding IsSettingsPage}"
-                    Command="{Binding ShowSettingsPageCommand}"
-                    HorizontalAlignment="Center" ToolTip.Tip="Settings">
-              <ctl:Icon Data="{StaticResource Icon.Settings}" Size="21" />
+
+            <Button Theme="{StaticResource SidebarItem}" Classes.active="{Binding IsSettingsPage}"
+                    Command="{Binding ShowSettingsPageCommand}" ToolTip.Tip="Settings">
+              <Grid ColumnDefinitions="Auto,*">
+                <ctl:Icon Grid.Column="0" Data="{StaticResource Icon.Settings}" Size="16"
+                          VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="Settings" Margin="11,0,0,0" FontSize="13"
+                           VerticalAlignment="Center" IsVisible="{Binding IsSidebarExpanded}" />
+              </Grid>
+            </Button>
+
+            <TextBlock Text="QUICK ACTIONS" Classes="eyebrow" Margin="10,18,0,8"
+                       IsVisible="{Binding IsSidebarExpanded}" />
+
+            <Button Theme="{StaticResource SidebarItem}" Command="{Binding OpenFolderCommand}"
+                    ToolTip.Tip="Open the download folder">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ctl:Icon Grid.Column="0" Data="{StaticResource Icon.Folder}" Size="16"
+                          VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="Download folder" Margin="11,0,0,0" FontSize="13"
+                           VerticalAlignment="Center" IsVisible="{Binding IsSidebarExpanded}" />
+                <TextBlock Grid.Column="2" Text="OPEN" FontSize="9" LetterSpacing="0.8"
+                           VerticalAlignment="Center" Foreground="{DynamicResource Dim}"
+                           IsVisible="{Binding IsSidebarExpanded}" />
+              </Grid>
+            </Button>
+
+            <Button Theme="{StaticResource SidebarItem}" Command="{Binding ClearFinishedCommand}"
+                    ToolTip.Tip="Remove finished items from the queue">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ctl:Icon Grid.Column="0" Data="{StaticResource Icon.Trash}" Size="16"
+                          VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="Clear finished" Margin="11,0,0,0" FontSize="13"
+                           VerticalAlignment="Center" IsVisible="{Binding IsSidebarExpanded}" />
+                <TextBlock Grid.Column="2" Text="CLEAR" FontSize="9" LetterSpacing="0.8"
+                           VerticalAlignment="Center" Foreground="{DynamicResource Dim}"
+                           IsVisible="{Binding IsSidebarExpanded}" />
+              </Grid>
             </Button>
           </StackPanel>
 
-          <StackPanel Grid.Row="2" Spacing="10" Margin="0,0,0,18" HorizontalAlignment="Center">
-            <Ellipse Width="7" Height="7"
-                     Fill="{DynamicResource Text}"
-                     IsVisible="{Binding EngineReady}"
-                     ToolTip.Tip="{Binding EngineStatusText}" />
-            <Ellipse Width="7" Height="7"
-                     Fill="{DynamicResource Dim}"
-                     IsVisible="{Binding !EngineReady}"
-                     ToolTip.Tip="{Binding EngineStatusText}" />
-          </StackPanel>
+          <!-- engine state -->
+          <Border Grid.Row="3" CornerRadius="10" Background="{DynamicResource Surface}" Padding="10,8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Width="6" Height="6" Fill="{DynamicResource Text}" VerticalAlignment="Center"
+                       IsVisible="{Binding EngineReady}" />
+              <Ellipse Width="6" Height="6" Fill="{DynamicResource Dim}" VerticalAlignment="Center"
+                       IsVisible="{Binding !EngineReady}" />
+              <TextBlock Text="{Binding EngineStatusText}" FontSize="10.5" MaxWidth="168"
+                         VerticalAlignment="Center" Foreground="{DynamicResource Dim}"
+                         IsVisible="{Binding IsSidebarExpanded}" />
+            </StackPanel>
+          </Border>
         </Grid>
       </Border>
 
@@ -74,14 +154,15 @@
               Background="Transparent"
               PointerPressed="OnTitleBarPointerPressed"
               DoubleTapped="OnTitleBarDoubleTapped">
-          <StackPanel Orientation="Horizontal" Spacing="10" Margin="22,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="PICXY" FontSize="12.5" FontWeight="SemiBold" LetterSpacing="1.6"
-                       Foreground="{DynamicResource Text}" />
-            <TextBlock Text="Downloader" FontSize="12.5" LetterSpacing="0.4" Margin="-4,0,0,0"
-                       Foreground="{DynamicResource Muted}" />
-            <Border Width="3" Height="3" CornerRadius="2" Background="{DynamicResource Dim}" />
-            <TextBlock Text="Downloads" FontSize="12.5" Foreground="{DynamicResource Dim}" IsVisible="{Binding IsDownloadPage}" />
-            <TextBlock Text="Settings" FontSize="12.5" Foreground="{DynamicResource Dim}" IsVisible="{Binding IsSettingsPage}" />
+          <StackPanel Orientation="Horizontal" Spacing="9" Margin="24,0,0,0" VerticalAlignment="Center">
+            <ctl:Icon Data="{StaticResource Icon.LayoutGrid}" Size="15" Foreground="{DynamicResource Muted}"
+                      IsVisible="{Binding IsDownloadPage}" VerticalAlignment="Center" />
+            <ctl:Icon Data="{StaticResource Icon.Settings}" Size="15" Foreground="{DynamicResource Muted}"
+                      IsVisible="{Binding IsSettingsPage}" VerticalAlignment="Center" />
+            <TextBlock Text="Dashboard" FontSize="13" Foreground="{DynamicResource Text}" IsVisible="{Binding IsDownloadPage}" />
+            <TextBlock Text="Settings" FontSize="13" Foreground="{DynamicResource Text}" IsVisible="{Binding IsSettingsPage}" />
+            <TextBlock Text="{Binding BreadcrumbMeta}" FontSize="12" Margin="2,0,0,0"
+                       Foreground="{DynamicResource Dim}" VerticalAlignment="Center" />
           </StackPanel>
 
           <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,8,0" VerticalAlignment="Center">
@@ -101,19 +182,87 @@
         <Panel Grid.Row="1">
 
           <!-- ================ downloads ================ -->
-          <Grid IsVisible="{Binding IsDownloadPage}" Margin="26,4,26,22" RowDefinitions="Auto,Auto,*">
+          <Grid IsVisible="{Binding IsDownloadPage}" Margin="26,4,26,22" RowDefinitions="Auto,Auto,Auto,*">
 
             <StackPanel Grid.Row="0" Spacing="4">
-              <TextBlock Text="Download anything."
+              <TextBlock Text="{Binding Greeting}"
                          FontFamily="{StaticResource DisplayFont}"
-                         FontSize="23" FontWeight="SemiBold" LetterSpacing="-0.3"
+                         FontSize="26" FontWeight="SemiBold" LetterSpacing="-0.5"
                          Foreground="{DynamicResource Text}" />
-              <TextBlock Text="Paste a link — video, audio, playlist or post. One engine, everywhere."
-                         FontSize="12.5" Foreground="{DynamicResource Dim}" />
+              <TextBlock Text="{Binding GreetingSubtitle}" FontSize="12.5"
+                         Foreground="{DynamicResource Dim}" />
             </StackPanel>
 
+            <!-- dashboard cards -->
+            <Grid Grid.Row="1" Margin="0,18,0,0" ColumnDefinitions="*,*,1.7*" ColumnSpacing="12">
+
+              <Border Grid.Column="0" CornerRadius="16" Padding="16,14"
+                      Background="{DynamicResource Surface}"
+                      BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+                <StackPanel>
+                  <TextBlock Text="Active" FontSize="11.5" Foreground="{DynamicResource Muted}" />
+                  <TextBlock Text="{Binding ActiveCountText}" FontSize="30" FontWeight="SemiBold"
+                             LetterSpacing="-0.5" Margin="0,8,0,0" Foreground="{DynamicResource Text}" />
+                  <TextBlock Text="{Binding QueueCountText}" FontSize="10.5" Margin="0,10,0,0"
+                             MaxLines="1" Foreground="{DynamicResource Dim}" />
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Column="1" CornerRadius="16" Padding="16,14"
+                      Background="{DynamicResource Surface}"
+                      BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+                <StackPanel>
+                  <TextBlock Text="Saved today" FontSize="11.5" Foreground="{DynamicResource Muted}" />
+                  <TextBlock Text="{Binding SavedTodayText}" FontSize="30" FontWeight="SemiBold"
+                             LetterSpacing="-0.5" Margin="0,8,0,0" Foreground="{DynamicResource Text}" />
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,10,0,0">
+                    <TextBlock Text="{Binding WeekTotalText}" FontSize="10.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Text}" />
+                    <TextBlock Text="this week" FontSize="10.5" Foreground="{DynamicResource Dim}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Column="2" CornerRadius="16" Padding="16,12"
+                      Background="{DynamicResource Surface}"
+                      BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+                <Grid RowDefinitions="Auto,Auto,Auto">
+                  <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Downloads · last 7 days" FontSize="11" Foreground="{DynamicResource Muted}" />
+                    <TextBlock Grid.Column="1" Text="{Binding PeakText}" FontSize="10"
+                               Foreground="{DynamicResource Dim}" />
+                  </Grid>
+                  <TextBlock Grid.Row="1" Text="{Binding WeekTotalText}" FontSize="19" FontWeight="SemiBold"
+                             LetterSpacing="-0.3" Margin="0,3,0,0" Foreground="{DynamicResource Text}" />
+                  <ItemsControl Grid.Row="2" ItemsSource="{Binding WeekBars}" x:CompileBindings="False" Margin="0,6,0,0">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid RowDefinitions="Auto,Auto" Margin="3,0">
+                          <Panel Grid.Row="0" VerticalAlignment="Bottom" Height="62">
+                            <Border Height="{Binding Height}" VerticalAlignment="Bottom"
+                                    CornerRadius="5,5,2,2" IsVisible="{Binding !IsToday}"
+                                    Background="{DynamicResource SurfaceHi}" ToolTip.Tip="{Binding Tip}" />
+                            <Border Height="{Binding Height}" VerticalAlignment="Bottom"
+                                    CornerRadius="5,5,2,2" IsVisible="{Binding IsToday}"
+                                    Background="{DynamicResource Text}" ToolTip.Tip="{Binding Tip}" />
+                          </Panel>
+                          <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="9" Margin="0,5,0,0"
+                                     HorizontalAlignment="Center" Foreground="{DynamicResource Dim}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+              </Border>
+            </Grid>
+
             <!-- url bar -->
-            <Border Grid.Row="1" Name="UrlBar" Height="58" Margin="0,18,0,0"
+            <Border Grid.Row="2" Name="UrlBar" Height="58" Margin="0,16,0,0"
                     CornerRadius="16"
                     Background="{DynamicResource Surface}"
                     BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
@@ -153,10 +302,10 @@
               </Grid>
             </Border>
 
-            <StackPanel Grid.Row="2" Spacing="14" Margin="0,16,0,0">
+            <Grid Grid.Row="3" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="14" Margin="0,16,0,0">
 
               <!-- first-run engine bootstrap -->
-              <Border IsVisible="{Binding !EngineReady}" CornerRadius="12" Padding="14,11"
+              <Border Grid.Row="0" IsVisible="{Binding !EngineReady}" CornerRadius="12" Padding="14,11"
                       Background="{DynamicResource Surface}"
                       BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
                 <StackPanel Spacing="9">
@@ -173,7 +322,7 @@
               </Border>
 
               <!-- media card -->
-              <ctl:Reveal IsVisible="{Binding HasMedia}"
+              <ctl:Reveal Grid.Row="1" IsVisible="{Binding HasMedia}"
                       CornerRadius="18" Padding="14"
                       Background="{DynamicResource Surface}"
                       BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
@@ -234,7 +383,7 @@
               </ctl:Reveal>
 
               <!-- queue header -->
-              <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+              <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                   <TextBlock Text="Queue" FontSize="12.5" FontWeight="SemiBold"
                              Foreground="{DynamicResource Text}" />
@@ -247,8 +396,8 @@
               </Grid>
 
               <!-- queue list -->
-              <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
-                <ItemsControl ItemsSource="{Binding Jobs}" x:CompileBindings="False">
+              <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                <ItemsControl ItemsSource="{Binding VisibleJobs}" x:CompileBindings="False">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <ctl:Reveal CornerRadius="14" Padding="13,12"
@@ -323,7 +472,7 @@
               </ScrollViewer>
 
               <!-- empty state -->
-              <StackPanel IsVisible="{Binding IsQueueEmpty}" Spacing="6" Margin="0,40,0,0"
+              <StackPanel Grid.Row="4" IsVisible="{Binding IsQueueEmpty}" Spacing="6" Margin="0,10,0,0"
                           HorizontalAlignment="Center" Opacity="0.9">
                 <ctl:Icon Data="{StaticResource Icon.World}" Size="26" Thickness="1.4"
                           HorizontalAlignment="Center" Foreground="{DynamicResource Dim}" />
@@ -333,7 +482,7 @@
                 <TextBlock Text="Paste a link above and press Fetch." FontSize="11.5"
                            HorizontalAlignment="Center" Foreground="{DynamicResource Dim}" />
               </StackPanel>
-            </StackPanel>
+            </Grid>
           </Grid>
 
           <!-- ================ settings ================ -->

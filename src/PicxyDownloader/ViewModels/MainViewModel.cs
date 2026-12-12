@@ -41,6 +41,7 @@ public sealed partial class MainViewModel : ObservableObject
         preferred.IsSelected = true;
 
         Jobs.CollectionChanged += (_, _) => RefreshQueueStats();
+        RefreshDashboard();
 
         Browsers = new ObservableCollection<BrowserOption>(BrowserOption.CreateDefaults());
         (Browsers.FirstOrDefault(b => b.Id == Settings.CookiesFromBrowser) ?? Browsers[0]).IsSelected = true;
@@ -100,6 +101,124 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsQueueEmpty));
         OnPropertyChanged(nameof(ActiveCount));
         OnPropertyChanged(nameof(QueueCountText));
+        OnPropertyChanged(nameof(VisibleJobs));
+        OnPropertyChanged(nameof(HasVisibleJobs));
+        RefreshDashboard();
+    }
+
+    // ---------------------------------------------------------------- dashboard
+
+    [ObservableProperty] private bool _isSidebarCollapsed;
+    [ObservableProperty] private string _queueFilter = "";
+
+    partial void OnQueueFilterChanged(string value)
+    {
+        OnPropertyChanged(nameof(VisibleJobs));
+        OnPropertyChanged(nameof(HasVisibleJobs));
+    }
+
+    partial void OnIsSidebarCollapsedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SidebarWidth));
+        OnPropertyChanged(nameof(IsSidebarExpanded));
+    }
+
+    [RelayCommand] private void ToggleSidebar() => IsSidebarCollapsed = !IsSidebarCollapsed;
+
+    /// <summary>Width of the navigation sidebar, or the slim rail when collapsed.</summary>
+    public double SidebarWidth => IsSidebarCollapsed ? 78 : 252;
+    public bool IsSidebarExpanded => !IsSidebarCollapsed;
+
+    public string Greeting => DateTime.Now.Hour switch
+    {
+        < 5 => "Good night",
+        < 12 => "Good morning",
+        < 18 => "Good afternoon",
+        _ => "Good evening"
+    };
+
+    public string GreetingSubtitle => ActiveCount > 0
+        ? $"{ActiveCount} downloading · {TodayCount} done today"
+        : TodayCount > 0
+            ? $"{TodayCount} saved today. Ready for more."
+            : "Paste a link and the engine takes it from there.";
+
+    public string BreadcrumbMeta => ActiveCount > 0
+        ? $"{ActiveCount} live"
+        : HasJobs ? $"{Jobs.Count} in queue" : "idle";
+
+    public string ActiveCountText => ActiveCount.ToString("00");
+    public string SavedTodayText => TodayCount.ToString("00");
+    public string WeekTotalText => WeekTotal.ToString("00");
+    public string PeakText => WeekBars.Count == 0 ? "no data" : $"peak {WeekBars.Max(b => b.Value)}";
+
+    public int TodayCount => Settings.DailyDownloads.TryGetValue(DateTime.Today.ToString("yyyy-MM-dd"), out var v) ? v : 0;
+    public int WeekTotal => WeekBars.Sum(b => b.Value);
+
+    public ObservableCollection<DayBar> WeekBars { get; } = new();
+
+    public IEnumerable<DownloadJob> VisibleJobs => string.IsNullOrWhiteSpace(QueueFilter)
+        ? Jobs
+        : Jobs.Where(j => j.Title.Contains(QueueFilter, StringComparison.OrdinalIgnoreCase));
+
+    public bool HasVisibleJobs => VisibleJobs.Any();
+
+    private void RefreshDashboard()
+    {
+        var today = DateTime.Today;
+        var counts = Settings.DailyDownloads;
+        var peak = 1;
+        var values = new List<int>(7);
+
+        for (var i = 6; i >= 0; i--)
+        {
+            var key = today.AddDays(-i).ToString("yyyy-MM-dd");
+            var value = counts.TryGetValue(key, out var v) ? v : 0;
+            values.Add(value);
+            if (value > peak) peak = value;
+        }
+
+        WeekBars.Clear();
+        for (var i = 0; i < 7; i++)
+        {
+            var day = today.AddDays(-(6 - i));
+            var value = values[i];
+            WeekBars.Add(new DayBar
+            {
+                Label = day.ToString("ddd"),
+                Value = value,
+                Height = value == 0 ? 3 : Math.Max(14, 92.0 * value / peak),
+                IsToday = i == 6,
+                Tip = $"{day:dddd d MMM} — {value} download{(value == 1 ? "" : "s")}"
+            });
+        }
+
+        OnPropertyChanged(nameof(TodayCount));
+        OnPropertyChanged(nameof(WeekTotal));
+        OnPropertyChanged(nameof(WeekTotalText));
+        OnPropertyChanged(nameof(SavedTodayText));
+        OnPropertyChanged(nameof(ActiveCountText));
+        OnPropertyChanged(nameof(PeakText));
+        OnPropertyChanged(nameof(GreetingSubtitle));
+        OnPropertyChanged(nameof(BreadcrumbMeta));
+        OnPropertyChanged(nameof(VisibleJobs));
+        OnPropertyChanged(nameof(HasVisibleJobs));
+    }
+
+    private void RecordDownload()
+    {
+        var today = DateTime.Today;
+        var key = today.ToString("yyyy-MM-dd");
+        Settings.DailyDownloads[key] = (Settings.DailyDownloads.TryGetValue(key, out var c) ? c : 0) + 1;
+
+        foreach (var stale in Settings.DailyDownloads.Keys.Where(k =>
+                     DateTime.TryParse(k, out var d) && (today - d).TotalDays > 60).ToList())
+        {
+            Settings.DailyDownloads.Remove(stale);
+        }
+
+        _settingsService.Save(Settings);
+        RefreshDashboard();
     }
 
     // ---------------------------------------------------------------- engine
@@ -506,6 +625,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (result.Success)
         {
             job.State = JobState.Completed;
+            RecordDownload();
             job.Progress = 1;
             job.OutputPath = result.FilePath;
             job.StatusText = "Completed";

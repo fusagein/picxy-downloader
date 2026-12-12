@@ -23,6 +23,7 @@ public sealed class SettingsService
                 {
                     if (string.IsNullOrWhiteSpace(s.OutputFolder))
                         s.OutputFolder = AppSettings.DefaultOutputFolder;
+                    s.DailyDownloads ??= new Dictionary<string, int>();
                     return s;
                 }
             }

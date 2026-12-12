@@ -13,6 +13,17 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        KeyDown += OnGlobalKeyDown;
+    }
+
+    /// <summary>Ctrl+K focuses the sidebar search, exactly like the hint chip says.</summary>
+    private void OnGlobalKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.K && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            QueueSearch.Focus();
+            e.Handled = true;
+        }
     }
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
