@@ -1,0 +1,111 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Also create a GitHub Release from this run"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  # ------------------------------------------------------------------ Windows build
+  windows:
+    name: Windows x64 (self-contained)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore src/Omni/Omni.csproj -r win-x64
+
+      - name: Publish
+        run: >
+          dotnet publish src/Omni/Omni.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -o publish
+
+      - name: Verify output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path publish/Omni.exe)) { throw "Omni.exe was not produced" }
+          $size = [math]::Round((Get-Item publish/Omni.exe).Length / 1MB, 1)
+          Write-Host "Omni.exe = $size MB"
+          Compress-Archive -Path publish/Omni.exe -DestinationPath publish/Omni-win-x64.zip -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Omni-win-x64
+          path: |
+            publish/Omni.exe
+            publish/Omni-win-x64.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Omni ${{ github.ref_name }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          files: |
+            publish/Omni.exe
+            publish/Omni-win-x64.zip
+          generate_release_notes: true
+          draft: false
+
+  # ------------------------------------------------------------------ UI snapshots
+  snapshots:
+    name: Headless UI snapshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Render the real UI to PNG
+        run: dotnet run --project tools/Omni.Preview -c Release -- artifacts
+
+      - name: Upload snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-snapshots
+          path: artifacts/*.png
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ source bundle
+  source:
+    name: Source bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip source
+        run: |
+          mkdir -p publish
+          zip -qr publish/omni-source.zip . -x "publish/*" -x ".git/*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omni-source
+          path: publish/omni-source.zip

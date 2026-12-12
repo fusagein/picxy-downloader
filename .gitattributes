@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+*.cs        text diff=csharp
+*.axaml     text
+*.xaml      text
+*.csproj    text
+*.sln       text eol=crlf
+*.ps1       text eol=crlf
+*.sh        text eol=lf
+
+*.ttf       binary
+*.ico       binary
+*.png       binary
+*.zip       binary
+
+# keep the released binary out of the repo (built by CI)
+publish/Omni.exe binary

@@ -1,0 +1,21 @@
+# Avalonia / .NET
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.userprefs
+.vs/
+.idea/
+.vscode/
+*.pdb
+*.nupkg
+
+# artifacts
+artifacts/
+TestResults/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
