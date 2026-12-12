@@ -14,4 +14,4 @@
 *.zip       binary
 
 # keep the released binary out of the repo (built by CI)
-publish/Omni.exe binary
+publish/PICXYDownloader.exe binary

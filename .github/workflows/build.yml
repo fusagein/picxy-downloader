@@ -19,11 +19,13 @@ env:
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  YTDLP_URL: "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
+  FFMPEG_URL: "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download/ffmpeg-master-latest-win64-gpl-shared.zip"
 
 jobs:
-  # ------------------------------------------------------------------ Windows build
+  # ------------------------------------------------------------------ Windows build + installer
   windows:
-    name: Windows x64 (self-contained)
+    name: Windows x64 (portable + installer)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,11 +35,11 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Restore
-        run: dotnet restore src/Omni/Omni.csproj -r win-x64
+        run: dotnet restore src/PicxyDownloader/PICXYDownloader.csproj -r win-x64
 
       - name: Publish
         run: >
-          dotnet publish src/Omni/Omni.csproj
+          dotnet publish src/PicxyDownloader/PICXYDownloader.csproj
           -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
@@ -48,29 +50,71 @@ jobs:
       - name: Verify output
         shell: pwsh
         run: |
-          if (-not (Test-Path publish/Omni.exe)) { throw "Omni.exe was not produced" }
-          $size = [math]::Round((Get-Item publish/Omni.exe).Length / 1MB, 1)
-          Write-Host "Omni.exe = $size MB"
-          Compress-Archive -Path publish/Omni.exe -DestinationPath publish/Omni-win-x64.zip -Force
+          if (-not (Test-Path publish/PICXYDownloader.exe)) { throw "PICXYDownloader.exe was not produced" }
+          $size = [math]::Round((Get-Item publish/PICXYDownloader.exe).Length / 1MB, 1)
+          Write-Host "PICXYDownloader.exe = $size MB"
+          Compress-Archive -Path publish/PICXYDownloader.exe -DestinationPath publish/PICXY-Downloader-portable-win-x64.zip -Force
 
-      - name: Upload build artifact
+      # ------------------------------------------------------------------ bundled engine
+      - name: Stage the bundled engine (so first launch needs no downloads)
+        shell: pwsh
+        run: |
+          $dist = "dist"
+          New-Item -ItemType Directory -Force -Path "$dist\engine" | Out-Null
+          Copy-Item "publish\PICXYDownloader.exe" "$dist\PICXYDownloader.exe"
+          Copy-Item "LICENSE" "$dist\LICENSE.txt"
+          Copy-Item "installer\THIRD-PARTY-NOTICES.txt" "$dist\THIRD-PARTY-NOTICES.txt"
+
+          Write-Host "→ yt-dlp"
+          Invoke-WebRequest -Uri $env:YTDLP_URL -OutFile "$dist\engine\yt-dlp.exe"
+
+          Write-Host "→ ffmpeg (gpl-shared — smaller than the static build, same codecs)"
+          $zip = Join-Path $env:RUNNER_TEMP "ffmpeg.zip"
+          Invoke-WebRequest -Uri $env:FFMPEG_URL -OutFile $zip
+          $unpacked = Join-Path $env:RUNNER_TEMP "ffmpeg"
+          Expand-Archive -Path $zip -DestinationPath $unpacked -Force
+          $bin = Get-ChildItem -Path $unpacked -Directory | Select-Object -First 1 | ForEach-Object { Join-Path $_.FullName "bin" }
+          Copy-Item -Path (Join-Path $bin "*") -Destination "$dist\engine" -Recurse -Force
+          Remove-Item "$dist\engine\ffplay.exe" -ErrorAction SilentlyContinue
+
+          Get-ChildItem "$dist\engine" | Select-Object Name, @{ n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table
+          $total = (Get-ChildItem $dist -Recurse -File | Measure-Object Length -Sum).Sum
+          Write-Host "staged payload: $([math]::Round($total / 1MB, 1)) MB"
+
+      # ------------------------------------------------------------------ installer
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          [xml]$csproj = Get-Content "src\PicxyDownloader\PICXYDownloader.csproj"
+          $version = ($csproj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          Write-Host "app version: $version"
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" "installer\picxy-downloader.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          Get-ChildItem publish | Select-Object Name, @{ n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table
+
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Omni-win-x64
+          name: PICXY-Downloader-win-x64
           path: |
-            publish/Omni.exe
-            publish/Omni-win-x64.zip
+            publish/PICXY-Downloader-Setup-*.exe
+            publish/PICXYDownloader.exe
+            publish/PICXY-Downloader-portable-win-x64.zip
           if-no-files-found: error
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.release
         uses: softprops/action-gh-release@v2
         with:
-          name: Omni ${{ github.ref_name }}
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          name: PICXY Downloader ${{ github.ref_name }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.1.{0}', github.run_number) }}
           files: |
-            publish/Omni.exe
-            publish/Omni-win-x64.zip
+            publish/PICXY-Downloader-Setup-*.exe
+            publish/PICXYDownloader.exe
+            publish/PICXY-Downloader-portable-win-x64.zip
           generate_release_notes: true
           draft: false
 
@@ -86,7 +130,7 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Render the real UI to PNG
-        run: dotnet run --project tools/Omni.Preview -c Release -- artifacts
+        run: dotnet run --project tools/Picxy.Preview -c Release -- artifacts
 
       - name: Upload snapshots
         uses: actions/upload-artifact@v4
@@ -104,8 +148,8 @@ jobs:
       - name: Zip source
         run: |
           mkdir -p publish
-          zip -qr publish/omni-source.zip . -x "publish/*" -x ".git/*"
+          zip -qr publish/picxy-downloader-source.zip . -x "publish/*" -x ".git/*"
       - uses: actions/upload-artifact@v4
         with:
-          name: omni-source
-          path: publish/omni-source.zip
+          name: picxy-downloader-source
+          path: publish/picxy-downloader-source.zip

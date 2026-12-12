@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cross-publish Omni for Windows x64 from Linux or macOS.
+# Cross-publish PICXY Downloader for Windows x64 from Linux or macOS.
 # Usage:  ./build.sh [--framework-dependent]
 set -euo pipefail
 
@@ -11,9 +11,9 @@ if [[ "${1:-}" == "--framework-dependent" ]]; then
   SELF_CONTAINED=false
 fi
 
-echo "Publishing Omni (Release, win-x64, self-contained=$SELF_CONTAINED)…"
+echo "Publishing PICXY Downloader (Release, win-x64, self-contained=$SELF_CONTAINED)…"
 
-dotnet publish "$ROOT/src/Omni/Omni.csproj" \
+dotnet publish "$ROOT/src/PicxyDownloader/PICXYDownloader.csproj" \
   -c Release \
   -r win-x64 \
   --self-contained "$SELF_CONTAINED" \
@@ -24,5 +24,5 @@ dotnet publish "$ROOT/src/Omni/Omni.csproj" \
   -o "$OUT"
 
 echo
-echo "Done -> $OUT/Omni.exe"
+echo "Done -> $OUT/PICXYDownloader.exe"
 ls -lh "$OUT"

@@ -1,0 +1,41 @@
+PICXY Downloader — third-party notices
+======================================
+
+This program is MIT licensed (see LICENSE.txt). It bundles or downloads the
+following third-party components:
+
+1. yt-dlp — Unlicense (public domain)
+   Bundled as engine/yt-dlp.exe. Site extraction and the actual downloading.
+   Source: https://github.com/yt-dlp/yt-dlp
+   License: https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE
+
+2. FFmpeg — GPL v3 (this build is the "gpl-shared" variant of BtbN/FFmpeg-Builds)
+   Bundled as engine/ffmpeg.exe, engine/ffprobe.exe and engine/*.dll.
+   Used for merging separate video/audio streams, remuxing, MP3 encoding,
+   thumbnail/subtitle/metadata embedding and SponsorBlock cutting.
+   Source: https://github.com/FFmpeg/FFmpeg
+   Build source + scripts: https://github.com/BtbN/FFmpeg-Builds
+   License text: https://www.gnu.org/licenses/gpl-3.0.txt
+   Corresponding source is available from the URLs above; if you redistribute
+   this installer you must keep this notice and offer the same sources.
+
+3. Avalonia UI — MIT
+   The cross-platform UI framework the app is built on.
+   Source: https://github.com/AvaloniaUI/Avalonia
+
+4. Inter typeface — SIL Open Font License 1.1
+   Source: https://github.com/rsms/inter
+
+5. Tabler Icons — MIT
+   The icon geometry used throughout the interface.
+   Source: https://github.com/tabler/tabler-icons
+
+6. CommunityToolkit.Mvvm — MIT
+   Source: https://github.com/CommunityToolkit/dotnet
+
+7. .NET 10 runtime — MIT (statically bundled inside PICXYDownloader.exe by the
+   self-contained publish; nothing needs to be installed separately)
+   Source: https://github.com/dotnet/runtime
+
+Only download media you have the right to download. The application is a front
+end for yt-dlp; the terms of service of each site still apply.

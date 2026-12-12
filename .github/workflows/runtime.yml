@@ -31,7 +31,7 @@ jobs:
 
       - name: Publish the shipping binary
         run: >
-          dotnet publish src/Omni/Omni.csproj
+          dotnet publish src/PicxyDownloader/PICXYDownloader.csproj
           -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
@@ -42,8 +42,8 @@ jobs:
       - name: Self-test — engine bootstrap + analyse + download
         shell: pwsh
         run: |
-          $out = Join-Path $env:RUNNER_TEMP "omni-out"
-          $p = Start-Process -FilePath ".\publish\Omni.exe" `
+          $out = Join-Path $env:RUNNER_TEMP "picxy-out"
+          $p = Start-Process -FilePath ".\publish\PICXYDownloader.exe" `
                              -ArgumentList @("--selftest", "https://download.samplelib.com/mp4/sample-5s.mp4", $out) `
                              -Wait -NoNewWindow -PassThru
           "selftest exit code: $($p.ExitCode)"
@@ -54,8 +54,8 @@ jobs:
         shell: pwsh
         continue-on-error: true
         run: |
-          $out = Join-Path $env:RUNNER_TEMP "omni-hls"
-          $p = Start-Process -FilePath ".\publish\Omni.exe" `
+          $out = Join-Path $env:RUNNER_TEMP "picxy-hls"
+          $p = Start-Process -FilePath ".\publish\PICXYDownloader.exe" `
                              -ArgumentList @("--selftest", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", $out) `
                              -Wait -NoNewWindow -PassThru
           if (Test-Path ".\publish\selftest-report.txt") { Get-Content ".\publish\selftest-report.txt" }
@@ -65,16 +65,16 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path shots | Out-Null
-          $p = Start-Process -FilePath ".\publish\Omni.exe" `
-                             -ArgumentList @("--screenshot", "shots\omni-windows.png") `
+          $p = Start-Process -FilePath ".\publish\PICXYDownloader.exe" `
+                             -ArgumentList @("--screenshot", "shots\picxy-windows.png") `
                              -Wait -NoNewWindow -PassThru
           "screenshot exit: $($p.ExitCode)"
-          $p = Start-Process -FilePath ".\publish\Omni.exe" `
-                             -ArgumentList @("--screenshot", "shots\omni-windows-settings.png", "--settings") `
+          $p = Start-Process -FilePath ".\publish\PICXYDownloader.exe" `
+                             -ArgumentList @("--screenshot", "shots\picxy-windows-settings.png", "--settings") `
                              -Wait -NoNewWindow -PassThru
           "settings screenshot exit: $($p.ExitCode)"
-          $p = Start-Process -FilePath ".\publish\Omni.exe" `
-                             -ArgumentList @("--screenshot", "shots\omni-windows-demo.png", "--demo") `
+          $p = Start-Process -FilePath ".\publish\PICXYDownloader.exe" `
+                             -ArgumentList @("--screenshot", "shots\picxy-windows-demo.png", "--demo") `
                              -Wait -NoNewWindow -PassThru
           "demo screenshot exit: $($p.ExitCode)"
           Get-ChildItem shots | Format-Table Name, Length

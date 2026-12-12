@@ -1,4 +1,4 @@
-# Build Omni for Windows x64 (self-contained, single file)
+# Build PICXY Downloader for Windows x64 (self-contained, single file)
 # Usage:  pwsh ./build.ps1
 #         pwsh ./build.ps1 -FrameworkDependent
 
@@ -13,9 +13,9 @@ $out = Join-Path $root "publish"
 
 $selfContained = if ($FrameworkDependent) { "false" } else { "true" }
 
-Write-Host "Publishing Omni ($Configuration, win-x64, self-contained=$selfContained)..." -ForegroundColor Cyan
+Write-Host "Publishing PICXY Downloader ($Configuration, win-x64, self-contained=$selfContained)..." -ForegroundColor Cyan
 
-dotnet publish (Join-Path $root "src/Omni/Omni.csproj") `
+dotnet publish (Join-Path $root "src/PicxyDownloader/PICXYDownloader.csproj") `
     -c $Configuration `
     -r win-x64 `
     --self-contained $selfContained `
@@ -26,5 +26,5 @@ dotnet publish (Join-Path $root "src/Omni/Omni.csproj") `
     -o $out
 
 Write-Host ""
-Write-Host "Done -> $out\Omni.exe" -ForegroundColor Green
+Write-Host "Done -> $out\PICXYDownloader.exe" -ForegroundColor Green
 Get-ChildItem $out | Format-Table Name, @{ n = "Size (MB)"; e = { [math]::Round($_.Length / 1MB, 1) } }
