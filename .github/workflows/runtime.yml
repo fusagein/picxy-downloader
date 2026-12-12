@@ -73,6 +73,10 @@ jobs:
                              -ArgumentList @("--screenshot", "shots\omni-windows-settings.png", "--settings") `
                              -Wait -NoNewWindow -PassThru
           "settings screenshot exit: $($p.ExitCode)"
+          $p = Start-Process -FilePath ".\publish\Omni.exe" `
+                             -ArgumentList @("--screenshot", "shots\omni-windows-demo.png", "--demo") `
+                             -Wait -NoNewWindow -PassThru
+          "demo screenshot exit: $($p.ExitCode)"
           Get-ChildItem shots | Format-Table Name, Length
 
       - name: Upload screenshots + reports
