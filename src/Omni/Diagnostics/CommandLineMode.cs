@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Omni.Models;
@@ -221,12 +222,20 @@ internal static class CommandLineMode
                 Thread.Sleep(16);
             }
 
-            var size = new PixelSize(
-                Math.Max(1, (int)Math.Round(window.ClientSize.Width)),
-                Math.Max(1, (int)Math.Round(window.ClientSize.Height)));
+            // CI runners have small virtual desktops, so the OS may clamp the window.
+            // Arrange the root visual at the intended design size and render that — deterministic
+            // regardless of screen size or DPI scaling.
+            var width = 1180d;
+            var height = 790d;
+            if (window.Content is Control root)
+            {
+                root.Measure(new Size(width, height));
+                root.Arrange(new Rect(0, 0, width, height));
+            }
 
+            var size = new PixelSize((int)width, (int)height);
             using var frame = new RenderTargetBitmap(size, new Vector(96, 96));
-            frame.Render(window);
+            frame.Render(window.Content as Visual ?? window);
             frame.Save(path);
 
             Console.WriteLine($"[screenshot] {path} ({size.Width}×{size.Height}, demo={demo})");
