@@ -11,6 +11,12 @@ Built with **C# / .NET 10** and **Avalonia UI** (so it also cross-builds from Li
 
 ![Omni — downloads](preview/omni-main.png)
 
+<sub>**What these images are:** the real `MainWindow` — the actual XAML, Inter fonts, Tabler geometry, custom
+progress/spinner paint code — rendered offscreen by Avalonia's Skia backend (`tools/Omni.Preview`) with sample
+data injected into `MainViewModel`. They are not mock-ups, and they are not photographed from a Windows desktop:
+no OS window shadow, no taskbar, and the titles/progress values are fixtures from
+`tools/Omni.Preview/Program.cs`. CI regenerates them on every push (`ui-snapshots` artifact).</sub>
+
 ---
 
 ## Download
