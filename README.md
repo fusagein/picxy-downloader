@@ -9,11 +9,11 @@ A minimal, fast, monochrome media downloader for Windows. Paste a link, pick a q
 Built with **C# / .NET 10** and **Avalonia UI**, powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) for
 extraction and ffmpeg for merging/remuxing.
 
-![PICXY Downloader](preview/picxy-main.png)
+![PICXY Downloader](preview/picxy-windows-demo.png)
 
-<sub>Rendered from the real `MainWindow` (actual XAML, Inter, Tabler geometry, custom paint code) with fixture
-data so the window isn't empty. CI also captures the shipping binary on a real Windows runner — see
-[Proof it runs on Windows](#proof-it-runs-on-windows).</sub>
+<sub>Captured from the shipping `PICXYDownloader.exe` on a `windows-latest` CI runner (real Win32 window, real
+rendering); the media title and queue rows are fixture data injected by `--demo` so the window isn't empty.
+See [Proof it runs on Windows](#proof-it-runs-on-windows) for unseeded captures and a real download.</sub>
 
 ---
 
