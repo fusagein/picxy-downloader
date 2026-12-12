@@ -1,13 +1,15 @@
 # PICXY Downloader
 
 [![Build](https://github.com/fusagein/picxy-downloader/actions/workflows/build.yml/badge.svg)](https://github.com/fusagein/picxy-downloader/actions/workflows/build.yml)
+[![Android APK](https://github.com/fusagein/picxy-downloader/actions/workflows/android.yml/badge.svg)](https://github.com/fusagein/picxy-downloader/actions/workflows/android.yml)
 [![Release](https://img.shields.io/github/v/release/fusagein/picxy-downloader?color=white)](https://github.com/fusagein/picxy-downloader/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-white.svg)](LICENSE)
 
-A minimal, fast, monochrome media downloader for Windows. Paste a link, pick a quality, done.
+A minimal, fast, monochrome media downloader for **Windows and Android**. Paste a link, pick a quality, done.
 
-Built with **C# / .NET 10** and **Avalonia UI**, powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) for
-extraction and ffmpeg for merging/remuxing.
+Windows is **C# / .NET 10** + **Avalonia UI**; Android is **Kotlin** + **Jetpack Compose** with a native
+bottom bar. Both are powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) for extraction and ffmpeg for
+merging/remuxing — the desktop app ships it as executables, the Android app runs it on the device.
 
 ![PICXY Downloader](preview/picxy-windows-demo.png)
 
@@ -29,6 +31,9 @@ See [Proof it runs on Windows](#proof-it-runs-on-windows) for unseeded captures 
 | Shortcuts | Start Menu, optional desktop icon, run-after-install |
 | Uninstall | clean entry in *Apps & features*; your downloads and settings are kept |
 | Also available | `PICXYDownloader.exe` (portable, single file) and `PICXY-Downloader-portable-win-x64.zip` |
+
+**Android:** grab `PICXY-Downloader-*.apk` from the [releases](https://github.com/fusagein/picxy-downloader/releases)
+(`android-v*` tags) — Android 8.0+, arm64-v8a / armeabi-v7a, engine bundled. See [Android](#android).
 
 > The installer is **not code-signed** (a code-signing certificate is the only way to remove this), so the
 > first run may show a SmartScreen *“Windows protected your PC”* prompt — choose **More info → Run anyway**.
@@ -70,6 +75,11 @@ picxy-downloader/
 │  ├─ Themes/                    Brushes, Icons (Tabler), Controls, Styles
 │  ├─ ViewModels/                MainViewModel, DownloadJob
 │  └─ Views/                     MainWindow
+├─ android/                      the Android app (Kotlin + Compose, Gradle)
+│  ├─ app/src/main/java/com/picxy/downloader/   ui, vm, engine, service, data, model
+│  ├─ app/src/main/res/          Inter, Tabler-derived icons, launcher icon
+│  ├─ keystore/                  distribution signing key (self-signed)
+│  └─ gradlew                    wrapper — `./gradlew assembleRelease`
 ├─ installer/                    Inno Setup script + third-party notices
 ├─ tools/Picxy.Preview/          headless Skia harness: UI snapshots + engine smoke test
 ├─ build.ps1 / build.sh          publish scripts
@@ -183,9 +193,49 @@ PASS — engine, analyser and downloader all worked on this machine.
 - Windows 10 (1809+) / 11, x64. Per-monitor DPI aware, long-path aware.
 - Engine updates: Settings → Engine → *Update* (or *Reinstall*).
 
+## Android
+
+A native, dependency-free Android front end to the same engine — no web view, no servers, no accounts.
+
+| | |
+| --- | --- |
+| Stack | Kotlin 2.0 · Jetpack Compose (Material 3) · minSdk 26 · targetSdk 35 |
+| Engine | [`youtubedl-android`](https://github.com/yausername/youtubedl-android) 0.18.1 — yt-dlp **+ ffmpeg** running on the device, bundled in the APK (no first-run download) |
+| UI | bottom navigation (rail on ≥ 600 dp), Inter, Tabler outline icons, graphite palette — same design language as Windows |
+| Queue | 2 downloads at a time (configurable 1–4), live percent / speed / ETA, cancel, retry |
+| Output | `Download/PICXY/` by default (falls back to the app folder when unavailable), configurable in Settings |
+| Extra | share a link from any app straight into PICXY; foreground-service notification with progress |
+
+Quality presets are the desktop ones: Best, 2160p, 1440p, 1080p, 720p, 480p, or MP3 at the highest VBR.
+Format options mirror the desktop app too: prefer MP4, embed metadata, embed thumbnail,
+English/Persian subtitles, SponsorBlock trimming.
+
+### Build the APK
+
+Everything runs on GitHub Actions — no local Android SDK needed:
+
+```bash
+# push to main builds a signed APK artifact; a tag publishes a release
+git tag android-v1.0.0 && git push origin android-v1.0.0
+```
+
+Locally, if you do have the SDK:
+
+```bash
+cd android
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+./gradlew assembleRelease   # → app/build/outputs/apk/release/
+```
+
+The APK is signed with the self-signed key in `android/keystore/picxy-release.jks` so that upgrades install
+over each other. Repository secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) override it if you set them. Because it is self-signed, the
+first install needs *Install unknown apps* — there is no Play Store listing.
+
 ## Licences
 
 - Application code: MIT (see `LICENSE`).
+- [youtubedl-android](https://github.com/yausername/youtubedl-android) (Android engine) — GPL-3.0.
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) — Unlicense · [FFmpeg](https://ffmpeg.org) — GPL (bundled;
   see `installer/THIRD-PARTY-NOTICES.txt`).
 - [Inter](https://github.com/rsms/inter) — OFL · [Tabler Icons](https://github.com/tabler/tabler-icons) — MIT
