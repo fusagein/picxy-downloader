@@ -125,7 +125,7 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP "picxy-installed-out"
           $r = Start-Process -FilePath (Join-Path $dir "PICXYDownloader.exe") -Wait -NoNewWindow -PassThru `
                              -ArgumentList @("--selftest", "https://download.samplelib.com/mp4/sample-5s.mp4", $out)
-          $report = Join-Path $dir "selftest-report.txt"
+          $report = Join-Path $data "selftest-report.txt"
           if (Test-Path $report) { Get-Content $report }
           if ($r.ExitCode -ne 0) { throw "installed app self-test failed ($($r.ExitCode))" }
 
@@ -144,7 +144,8 @@ jobs:
             Start-Process -FilePath $un -Wait -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
             Start-Sleep -Seconds 5
           }
-          Write-Host "uninstalled — app dir still present: $(Test-Path $dir)"
+          if (Test-Path $dir) { Write-Warning "app dir still present after uninstall" }
+          else { Write-Host "app dir removed cleanly" }
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

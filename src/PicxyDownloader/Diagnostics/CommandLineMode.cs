@@ -45,7 +45,7 @@ internal static class CommandLineMode
     {
         var url = args.Length > 1 ? args[1] : "https://download.samplelib.com/mp4/sample-5s.mp4";
         var outDir = args.Length > 2 ? args[2] : Path.Combine(Path.GetTempPath(), "picxy-selftest");
-        var reportPath = Path.Combine(AppContext.BaseDirectory, "selftest-report.txt");
+        var reportPath = Path.Combine(AppPaths.DataDir, "selftest-report.txt");
 
         var exit = 1;
         try
@@ -240,7 +240,7 @@ internal static class CommandLineMode
 
             Console.WriteLine($"[screenshot] {path} ({size.Width}×{size.Height}, demo={demo})");
             Line($"[screenshot] {path} ({size.Width}×{size.Height}, demo={demo})");
-            Flush(Path.Combine(AppContext.BaseDirectory, "screenshot-report.txt"));
+            Flush(Path.Combine(AppPaths.DataDir, "screenshot-report.txt"));
 
             window.Close();
             return 0;
@@ -249,7 +249,7 @@ internal static class CommandLineMode
         {
             Console.WriteLine("[screenshot] FAILED: " + ex);
             Line("[screenshot] FAILED: " + ex);
-            Flush(Path.Combine(AppContext.BaseDirectory, "screenshot-report.txt"));
+            Flush(Path.Combine(AppPaths.DataDir, "screenshot-report.txt"));
             return 1;
         }
     }
